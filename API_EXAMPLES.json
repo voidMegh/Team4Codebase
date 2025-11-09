@@ -1,0 +1,359 @@
+{
+  "API_Examples": {
+    "1_Product_Management": {
+      "Create_Product": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products",
+        "request": {
+          "productCode": "FD001",
+          "productName": "Fixed Deposit - Regular",
+          "description": "Standard fixed deposit for retail customers",
+          "currency": "INR"
+        },
+        "response": {
+          "id": 1,
+          "productCode": "FD001",
+          "productName": "Fixed Deposit - Regular",
+          "description": "Standard fixed deposit for retail customers",
+          "status": "DRAFT",
+          "currency": "INR",
+          "createdAt": "2024-11-08T10:30:00",
+          "updatedAt": "2024-11-08T10:30:00"
+        }
+      },
+      "Update_Product_Status": {
+        "method": "PATCH",
+        "url": "http://localhost:8080/api/products/1/status?status=ACTIVE",
+        "response": {
+          "id": 1,
+          "productCode": "FD001",
+          "productName": "Fixed Deposit - Regular",
+          "status": "ACTIVE",
+          "currency": "INR"
+        }
+      }
+    },
+    "2_Rate_Matrix": {
+      "Add_Interest_Rate_Retail": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products/1/rates",
+        "request": {
+          "customerType": "RETAIL",
+          "termFromDays": 90,
+          "termToDays": 180,
+          "interestRate": 7.50,
+          "effectiveFrom": "2024-11-01",
+          "effectiveTo": "2025-10-31"
+        },
+        "response": {
+          "id": 1,
+          "customerType": "RETAIL",
+          "termFromDays": 90,
+          "termToDays": 180,
+          "interestRate": 7.50,
+          "effectiveFrom": "2024-11-01",
+          "effectiveTo": "2025-10-31",
+          "createdAt": "2024-11-08T18:00:00"
+        }
+      },
+      "Add_Interest_Rate_Corporate": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products/1/rates",
+        "request": {
+          "customerType": "CORPORATE",
+          "termFromDays": 90,
+          "termToDays": 180,
+          "interestRate": 7.00,
+          "effectiveFrom": "2024-11-01",
+          "effectiveTo": "2025-10-31"
+        }
+      }
+    },
+    "3_Business_Rules": {
+      "Add_Minimum_Deposit_Rule": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products/1/rules",
+        "request": {
+          "ruleTypeId": 1,
+          "ruleValue": "{\"amount\": 10000, \"currency\": \"INR\"}",
+          "effectiveFrom": "2024-11-01",
+          "effectiveTo": null
+        },
+        "response": {
+          "id": 1,
+          "ruleTypeId": 1,
+          "ruleTypeName": "Minimum Deposit Amount",
+          "ruleValue": "{\"amount\": 10000, \"currency\": \"INR\"}",
+          "effectiveFrom": "2024-11-01",
+          "effectiveTo": null,
+          "createdAt": "2024-11-08T19:00:00"
+        }
+      },
+      "Add_Maximum_Deposit_Rule": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products/1/rules",
+        "request": {
+          "ruleTypeId": 2,
+          "ruleValue": "{\"amount\": 10000000, \"currency\": \"INR\"}",
+          "effectiveFrom": "2024-11-01"
+        }
+      }
+    },
+    "4_Term_Profiles": {
+      "Add_Term_Profile": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/products/1/term-profiles",
+        "request": {
+          "termFromDays": 90,
+          "termToDays": 180,
+          "description": "3 to 6 months term"
+        },
+        "response": {
+          "id": 1,
+          "termFromDays": 90,
+          "termToDays": 180,
+          "description": "3 to 6 months term",
+          "createdAt": "2024-11-08T17:00:00"
+        }
+      }
+    },
+    "5_Role_Management": {
+      "Create_Role": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/roles",
+        "request": {
+          "roleCode": "NOMINEE",
+          "roleName": "Nominee",
+          "description": "Account nominee for inheritance",
+          "isActive": true
+        },
+        "response": {
+          "id": 6,
+          "roleCode": "NOMINEE",
+          "roleName": "Nominee",
+          "description": "Account nominee for inheritance",
+          "isActive": true,
+          "createdAt": "2024-11-08T20:00:00",
+          "updatedAt": "2024-11-08T20:00:00"
+        }
+      },
+      "Get_All_Roles": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/roles",
+        "response": [
+          {
+            "id": 1,
+            "roleCode": "ACCT_HOLDER",
+            "roleName": "Account Holder",
+            "description": "Primary account holder with full access",
+            "isActive": true
+          },
+          {
+            "id": 2,
+            "roleCode": "JOINT_HOLDER",
+            "roleName": "Joint Account Holder",
+            "description": "Joint account holder with shared access",
+            "isActive": true
+          }
+        ]
+      }
+    },
+    "6_Relationship_Management": {
+      "Create_Relationship": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/relationships",
+        "request": {
+          "relationshipCode": "SIBLING",
+          "relationshipName": "Sibling",
+          "description": "Brother or Sister",
+          "relationshipType": "CUSTOMER_TO_CUSTOMER",
+          "isActive": true
+        },
+        "response": {
+          "id": 6,
+          "relationshipCode": "SIBLING",
+          "relationshipName": "Sibling",
+          "description": "Brother or Sister",
+          "relationshipType": "CUSTOMER_TO_CUSTOMER",
+          "isActive": true,
+          "createdAt": "2024-11-08T21:00:00",
+          "updatedAt": "2024-11-08T21:00:00"
+        }
+      }
+    },
+    "7_Transaction_Types": {
+      "Create_Transaction_Type": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/transaction-types",
+        "request": {
+          "transactionCode": "DEPOSIT",
+          "transactionName": "Deposit",
+          "description": "Customer deposit transaction",
+          "category": "CREDIT",
+          "isActive": true
+        },
+        "response": {
+          "id": 1,
+          "transactionCode": "DEPOSIT",
+          "transactionName": "Deposit",
+          "description": "Customer deposit transaction",
+          "category": "CREDIT",
+          "isActive": true,
+          "createdAt": "2024-11-08T22:00:00",
+          "updatedAt": "2024-11-08T22:00:00"
+        }
+      }
+    },
+    "8_Balance_Types": {
+      "Create_Balance_Type": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/balance-types",
+        "request": {
+          "balanceCode": "PRINCIPAL",
+          "balanceName": "Principal Balance",
+          "description": "Principal amount balance",
+          "balanceCategory": "ASSET",
+          "isActive": true
+        },
+        "response": {
+          "id": 1,
+          "balanceCode": "PRINCIPAL",
+          "balanceName": "Principal Balance",
+          "description": "Principal amount balance",
+          "balanceCategory": "ASSET",
+          "isActive": true,
+          "createdAt": "2024-11-08T23:00:00",
+          "updatedAt": "2024-11-08T23:00:00"
+        }
+      }
+    },
+    "9_Customer_Communications": {
+      "Create_Email_Template": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/communications",
+        "request": {
+          "communicationType": "EMAIL",
+          "templateCode": "WELCOME_EMAIL",
+          "templateName": "Welcome Email",
+          "content": "Dear {{customerName}}, Welcome to our banking services!",
+          "subject": "Welcome to Our Bank",
+          "isActive": true
+        },
+        "response": {
+          "id": 1,
+          "communicationType": "EMAIL",
+          "templateCode": "WELCOME_EMAIL",
+          "templateName": "Welcome Email",
+          "content": "Dear {{customerName}}, Welcome to our banking services!",
+          "subject": "Welcome to Our Bank",
+          "isActive": true,
+          "createdAt": "2024-11-09T00:00:00",
+          "updatedAt": "2024-11-09T00:00:00"
+        }
+      }
+    },
+    "10_Transaction_Balance_Relationships": {
+      "Create_Relationship": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/transaction-balance-relationships",
+        "request": {
+          "transactionTypeId": 1,
+          "balanceTypeId": 1,
+          "impactType": "INCREASE",
+          "priority": 1,
+          "isActive": true
+        },
+        "response": {
+          "id": 1,
+          "transactionTypeId": 1,
+          "transactionTypeName": "Deposit",
+          "balanceTypeId": 1,
+          "balanceTypeName": "Principal Balance",
+          "impactType": "INCREASE",
+          "priority": 1,
+          "isActive": true,
+          "createdAt": "2024-11-09T01:00:00",
+          "updatedAt": "2024-11-09T01:00:00"
+        }
+      }
+    },
+    "11_Reports": {
+      "Get_Product_Statistics": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/reports/products/statistics",
+        "response": {
+          "totalProducts": 10,
+          "activeProducts": 7,
+          "inactiveProducts": 1,
+          "draftProducts": 2,
+          "suspendedProducts": 0,
+          "productsByCurrency": {
+            "INR": 8,
+            "JPY": 1,
+            "KWD": 1
+          }
+        }
+      },
+      "Get_Interest_Rates_Report": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/reports/interest-rates?customerType=RETAIL&minRate=7.0",
+        "response": {
+          "totalRecords": 5,
+          "rates": [
+            {
+              "productId": 1,
+              "productCode": "FD001",
+              "productName": "Fixed Deposit - Regular",
+              "customerType": "RETAIL",
+              "termFromDays": 90,
+              "termToDays": 180,
+              "interestRate": 7.50,
+              "effectiveFrom": "2024-11-01",
+              "effectiveTo": "2025-10-31"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Common_Error_Responses": {
+    "400_Bad_Request": {
+      "timestamp": "2024-11-08T10:30:00",
+      "status": 400,
+      "error": "Bad Request",
+      "message": "Invalid input data",
+      "path": "/api/products"
+    },
+    "404_Not_Found": {
+      "timestamp": "2024-11-08T10:30:00",
+      "status": 404,
+      "error": "Not Found",
+      "message": "Product not found with id: 999",
+      "path": "/api/products/999"
+    },
+    "409_Conflict": {
+      "timestamp": "2024-11-08T10:30:00",
+      "status": 409,
+      "error": "Conflict",
+      "message": "Product code already exists: FD001",
+      "path": "/api/products"
+    },
+    "500_Internal_Server_Error": {
+      "timestamp": "2024-11-08T10:30:00",
+      "status": 500,
+      "error": "Internal Server Error",
+      "message": "Database connection error",
+      "path": "/api/products"
+    }
+  },
+  "Enum_Values": {
+    "Product_Status": ["ACTIVE", "INACTIVE", "SUSPENDED", "DRAFT"],
+    "Currency": ["INR", "JPY", "KWD"],
+    "Customer_Type": ["RETAIL", "CORPORATE"],
+    "Transaction_Category": ["CREDIT", "DEBIT", "TRANSFER"],
+    "Balance_Category": ["ASSET", "INCOME", "LIABILITY"],
+    "Communication_Type": ["EMAIL", "SMS", "LETTER"],
+    "Relationship_Type": ["CUSTOMER_TO_CUSTOMER", "CUSTOMER_TO_ACCOUNT", "ACCOUNT_TO_ACCOUNT"],
+    "Impact_Type": ["INCREASE", "DECREASE", "NEUTRAL"]
+  }
+}

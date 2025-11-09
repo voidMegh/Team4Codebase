@@ -1,0 +1,207 @@
+# API DOCUMENTATION - Product & Pricing Module (Team 4)
+
+## GENERAL API INFORMATION
+
+API Name: Product & Pricing Module API
+Base URL: http://localhost:8080
+Version: 0.0.1-SNAPSHOT
+Authentication: None (Development) - JWT recommended for production
+CORS: Allowed Origins: http://localhost:3000
+
+---
+
+## API ENDPOINTS
+
+### 1. PRODUCT APIs
+
+1.1 GET /api/products
+- Description: Get all products summary
+- Response: [{id, productCode, productName, status}]
+
+1.2 GET /api/products/{id}
+- Description: Get product details
+- Response: {id, productCode, productName, description, status, currency, createdAt, updatedAt}
+
+1.3 POST /api/products
+- Description: Create new product
+- Request: {productCode, productName, description, currency}
+- Response: Product object with DRAFT status
+
+1.4 PUT /api/products/{id}
+- Description: Update product
+- Request: {productCode, productName, description, currency, status}
+
+1.5 DELETE /api/products/{productId}
+- Description: Delete product (soft delete with audit)
+
+1.6 PATCH /api/products/{productId}/status?status={STATUS}
+- Description: Change product status
+- Status values: ACTIVE, INACTIVE, SUSPENDED, DRAFT
+
+### 2. TERM PROFILE APIs
+
+2.1 POST /api/products/{productId}/term-profiles
+- Request: {termFromDays, termToDays, description}
+
+2.2 GET /api/products/{productId}/term-profiles
+- Response: List of term profiles
+
+2.3 PUT /api/products/{productId}/term-profiles?profileId={id}
+- Request: {termFromDays, termToDays, description}
+
+2.4 DELETE /api/products/{productId}/term-profiles?profileId={id}
+
+### 3. RATE MATRIX APIs
+
+3.1 POST /api/products/{productId}/rates
+- Request: {customerType: "RETAIL|CORPORATE", termFromDays, termToDays, interestRate, effectiveFrom, effectiveTo}
+
+3.2 GET /api/products/{productId}/rates?customerType={type}
+- Response: List of rates
+
+3.3 PUT /api/rates/{rateId}
+- Request: {customerType, termFromDays, termToDays, interestRate, effectiveFrom, effectiveTo}
+
+3.4 DELETE /api/rates/{rateId}
+
+### 4. BUSINESS RULE APIs
+
+4.1 GET /api/products/rule-types
+- Response: [{id, code, name, description}]
+
+4.2 POST /api/products/{productId}/rules
+- Request: {ruleTypeId, ruleValue (JSON string), effectiveFrom, effectiveTo}
+
+4.3 GET /api/products/{productId}/rules
+- Response: List of business rules
+
+4.4 PUT /api/rules/{ruleId}
+- Request: {ruleTypeId, ruleValue, effectiveFrom, effectiveTo}
+
+4.5 DELETE /api/rules/{ruleId}
+
+### 5. ROLE APIs
+
+5.1 GET /api/roles
+5.2 GET /api/roles/{id}
+5.3 GET /api/roles/active
+5.4 POST /api/roles
+- Request: {roleCode, roleName, description, isActive}
+5.5 PUT /api/roles/{id}
+5.6 DELETE /api/roles/{id}
+
+### 6. RELATIONSHIP APIs
+
+6.1 GET /api/relationships
+6.2 GET /api/relationships/{id}
+6.3 GET /api/relationships/type/{type}
+6.4 POST /api/relationships
+- Request: {relationshipCode, relationshipName, description, relationshipType, isActive}
+6.5 PUT /api/relationships/{id}
+6.6 DELETE /api/relationships/{id}
+
+### 7. TRANSACTION TYPE APIs
+
+7.1 GET /api/transaction-types
+7.2 GET /api/transaction-types/{id}
+7.3 GET /api/transaction-types/category/{category}
+7.4 POST /api/transaction-types
+- Request: {transactionCode, transactionName, description, category, isActive}
+7.5 PUT /api/transaction-types/{id}
+7.6 DELETE /api/transaction-types/{id}
+
+### 8. BALANCE TYPE APIs
+
+8.1 GET /api/balance-types
+8.2 GET /api/balance-types/{id}
+8.3 GET /api/balance-types/category/{category}
+8.4 POST /api/balance-types
+- Request: {balanceCode, balanceName, description, balanceCategory, isActive}
+8.5 PUT /api/balance-types/{id}
+8.6 DELETE /api/balance-types/{id}
+
+### 9. CUSTOMER COMMUNICATION APIs
+
+9.1 GET /api/communications
+9.2 GET /api/communications/{id}
+9.3 GET /api/communications/type/{type}
+9.4 POST /api/communications
+- Request: {communicationType, templateCode, templateName, content, subject, isActive}
+9.5 PUT /api/communications/{id}
+9.6 DELETE /api/communications/{id}
+
+### 10. TRANSACTION-BALANCE RELATIONSHIP APIs
+
+10.1 GET /api/transaction-balance-relationships
+10.2 GET /api/transaction-balance-relationships/{id}
+10.3 GET /api/transaction-balance-relationships/transaction/{transactionTypeId}
+10.4 GET /api/transaction-balance-relationships/balance/{balanceTypeId}
+10.5 POST /api/transaction-balance-relationships
+- Request: {transactionTypeId, balanceTypeId, impactType, priority, isActive}
+10.6 PUT /api/transaction-balance-relationships/{id}
+10.7 DELETE /api/transaction-balance-relationships/{id}
+
+### 11. REPORT APIs
+
+11.1 GET /api/reports/products?status={}&currency={}&productCode={}
+- Description: Product report with filters
+
+11.2 GET /api/reports/products/active
+- Description: Active products only
+
+11.3 GET /api/reports/products/{productId}/interest-rates
+- Description: Interest rates for specific product
+
+11.4 GET /api/reports/interest-rates?customerType={}&minRate={}&maxRate={}
+- Description: Interest rates across all products with filters
+
+11.5 GET /api/reports/products/statistics
+- Description: Product statistics (counts by status, currency)
+
+---
+
+## COMMON ERROR CODES
+
+400 - Bad Request: Invalid input data
+404 - Not Found: Resource not found
+409 - Conflict: Duplicate resource (e.g., product code exists)
+500 - Internal Server Error: Database or server error
+
+---
+
+## SAMPLE REQUESTS
+
+### Create Product:
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "productCode": "FD001",
+  "productName": "Fixed Deposit - Regular",
+  "description": "Standard fixed deposit",
+  "currency": "INR"
+}
+
+### Add Interest Rate:
+POST http://localhost:8080/api/products/1/rates
+Content-Type: application/json
+
+{
+  "customerType": "RETAIL",
+  "termFromDays": 90,
+  "termToDays": 180,
+  "interestRate": 7.50,
+  "effectiveFrom": "2024-11-01",
+  "effectiveTo": "2025-10-31"
+}
+
+### Add Business Rule:
+POST http://localhost:8080/api/products/1/rules
+Content-Type: application/json
+
+{
+  "ruleTypeId": 1,
+  "ruleValue": "{\"amount\": 10000, \"currency\": \"INR\"}",
+  "effectiveFrom": "2024-11-01"
+}
+

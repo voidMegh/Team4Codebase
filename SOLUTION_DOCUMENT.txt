@@ -1,0 +1,561 @@
+# SOLUTION DOCUMENT - Product & Pricing Module (Team 4)
+
+## A. PRODUCT OVERVIEW
+
+### Product Name
+Product & Pricing Module (BTLab Banking System)
+
+### Summary
+A comprehensive product and pricing management system for banking operations that enables configuration and management of financial products (Fixed Deposits, Savings Accounts, etc.), interest rate matrices, business rules, customer roles, relationships, transaction types, and balance management.
+
+### Target Users
+- **Retail Banking:** Individual customers
+- **Corporate Banking:** Business customers
+- **Internal Users:** Bank administrators, product managers, operations team
+
+### Geography
+- **Primary:** India (INR currency support)
+- **Additional:** Japan (JPY), Kuwait (KWD)
+
+---
+
+## B. ORGANIZATION CONFIGURATION
+
+### Product Line/Group
+Banking Products - Deposit Products Module
+
+### Currency Support
+- INR (Indian Rupee) - Primary
+- JPY (Japanese Yen)
+- KWD (Kuwaiti Dinar)
+
+### FE Configuration (Financial Entities)
+- Product configuration at product level
+- Rate matrices per product
+- Business rules per product
+- Term profiles per product
+
+### Inheritance Rules
+- Business rules inherit from product to account level
+- Rate matrices apply based on customer type (RETAIL/CORPORATE)
+- Term profiles define valid term ranges for products
+
+---
+
+## C. PRODUCT CONFIGURATION
+
+### Basic Details
+
+**Product Entity:**
+- Product Code: Unique identifier (max 50 chars)
+- Product Name: Display name (max 100 chars)
+- Description: Detailed product description
+- Currency: INR, JPY, or KWD
+- Status: ACTIVE, INACTIVE, SUSPENDED, DRAFT
+- Audit fields: createdAt, updatedAt
+
+**Customer Types:**
+- RETAIL: Individual customers
+- CORPORATE: Business/corporate customers
+
+### Business Rules
+
+The system supports configurable business rules through BusinessRuleType:
+
+**Rule Structure:**
+- Rule Type ID: References predefined rule types
+- Rule Value: JSON format for flexible rule definition
+- Effective From: Start date for rule applicability
+- Effective To: End date (optional)
+- Product Association: Each rule linked to specific product
+
+**Common Rule Types:**
+1. **MIN_DEPOSIT:** Minimum deposit amount
+2. **MAX_DEPOSIT:** Maximum deposit amount
+3. **MIN_TERM:** Minimum term duration
+4. **MAX_TERM:** Maximum term duration
+5. **WITHDRAWAL_RULES:** Withdrawal restrictions
+6. **PREMATURE_CLOSURE:** Premature closure penalties
+
+**Rule Application:**
+- Product Level: Applied to all accounts of that product
+- Account Level: Can override product-level rules
+- Date-based: Rules effective within date ranges
+
+### Role Types
+
+**Predefined Roles:**
+
+1. **ACCT_HOLDER (Account Holder)**
+   - Description: Primary account holder with full access
+   - Party Type: Individual/Organization
+   - Permissions: Full account control
+
+2. **JOINT_HOLDER (Joint Account Holder)**
+   - Description: Joint account holder with shared access
+   - Party Type: Individual
+   - Permissions: Shared account control
+
+3. **BENEFICIARY**
+   - Description: Designated beneficiary of the account
+   - Party Type: Individual/Organization
+   - Permissions: Receive benefits on maturity/death
+
+4. **GUARDIAN**
+   - Description: Legal guardian for minor accounts
+   - Party Type: Individual
+   - Permissions: Manage minor's account
+
+5. **POA (Power of Attorney)**
+   - Description: Authorized representative
+   - Party Type: Individual
+   - Permissions: Act on behalf of account holder
+
+**Role Attributes:**
+- Role Code: Unique identifier
+- Role Name: Display name
+- Description: Role purpose
+- Is Active: Status flag
+- Audit timestamps
+
+### Transaction Types
+
+**Transaction Categories:**
+- CREDIT: Deposit, Interest Credit, Refund
+- DEBIT: Withdrawal, Fee Deduction, Tax Deduction
+- TRANSFER: Internal Transfer, External Transfer
+
+**Transaction Attributes:**
+- Transaction Code: Unique identifier
+- Transaction Name: Display name
+- Description: Transaction purpose
+- Category: CREDIT/DEBIT/TRANSFER
+- Is Active: Status flag
+
+**Channels:**
+- Online Banking
+- Mobile Banking
+- Branch
+- ATM
+- API/Integration
+
+**Transaction Business Rules:**
+- Linked to balance types via TransactionBalanceRelationship
+- Impact Type: INCREASE, DECREASE, NEUTRAL
+- Priority: Execution order for balance updates
+- Date-based effectiveness
+
+### Customer Communication Types
+
+**Communication Templates:**
+
+1. **EMAIL**
+   - Welcome Email
+   - Statement Email
+   - Maturity Notification
+   - Interest Credit Notification
+
+2. **SMS**
+   - Transaction Alerts
+   - Balance Alerts
+   - Maturity Reminders
+
+3. **LETTER**
+   - Account Opening Confirmation
+   - Annual Statements
+   - Closure Confirmation
+
+**Communication Attributes:**
+- Communication Type: EMAIL/SMS/LETTER
+- Template Code: Unique identifier
+- Template Name: Display name
+- Content: Message template
+- Subject: For emails
+- Applicable Roles: Which roles receive this
+- Default Values: Pre-filled template variables
+
+### Pricing Relationships
+
+**Rate Matrix Structure:**
+- Customer Type: RETAIL or CORPORATE
+- Term Range: From days to days
+- Interest Rate: Decimal (precision 5, scale 2)
+- Effective From: Start date
+- Effective To: End date (optional)
+- Product Association: Linked to specific product
+
+**Pricing Types:**
+1. **Interest Rates:** Based on term and customer type
+2. **Fee Structure:** (Future implementation)
+3. **Penalty Rates:** (Future implementation)
+
+**Rate Determination:**
+- Based on customer type (RETAIL vs CORPORATE)
+- Based on deposit term (days)
+- Date-effective rates
+- Multiple rate slabs per product
+
+### Relationships
+
+**Relationship Types:**
+
+1. **CUSTOMER_TO_CUSTOMER**
+   - Spouse
+   - Parent
+   - Child
+   - Sibling
+   - Guardian-Ward
+
+2. **CUSTOMER_TO_ACCOUNT** (Future)
+   - Primary Owner
+   - Joint Owner
+   - Beneficiary
+
+3. **ACCOUNT_TO_ACCOUNT** (Future)
+   - Linked Accounts
+   - Sweep Accounts
+
+**Relationship Attributes:**
+- Relationship Code: Unique identifier
+- Relationship Name: Display name
+- Description: Relationship purpose
+- Relationship Type: Category
+- Is Active: Status flag
+
+### Balance Types
+
+**Balance Categories:**
+
+1. **ASSET Balances:**
+   - PRINCIPAL: Principal amount balance
+   - ACCRUED_INTEREST: Interest accrued but not paid
+   - TOTAL_BALANCE: Principal + Interest
+
+2. **INCOME Balances:**
+   - INTEREST_EARNED: Total interest earned
+   - FEE_INCOME: Fees collected
+
+3. **LIABILITY Balances:**
+   - WITHDRAWAL_LIABILITY: Pending withdrawals
+   - TAX_LIABILITY: Tax to be deducted
+
+**Balance Attributes:**
+- Balance Code: Unique identifier
+- Balance Name: Display name
+- Description: Balance purpose
+- Balance Category: ASSET/INCOME/LIABILITY
+- Persisted: Stored in database
+- Calculated: Computed on-the-fly
+- Statement Display: Show on statements
+- System Balancing: Used for reconciliation
+
+### Account Status
+
+**Primary Statuses:**
+- ACTIVE: Account is operational
+- INACTIVE: Account temporarily suspended
+- SUSPENDED: Account under review/restriction
+- DRAFT: Product not yet launched
+- CLOSED: Account permanently closed
+- MATURED: Fixed deposit reached maturity
+
+**Secondary Statuses:**
+- PENDING_APPROVAL: Awaiting approval
+- UNDER_REVIEW: Being reviewed
+- DORMANT: No transactions for extended period
+- FROZEN: Legal hold
+
+**Status Transitions:**
+- DRAFT → ACTIVE (Product launch)
+- ACTIVE → SUSPENDED (Compliance issue)
+- ACTIVE → MATURED (FD maturity)
+- MATURED → CLOSED (After payout)
+- ACTIVE → INACTIVE (Customer request)
+
+**Compliance Notes:**
+- KYC verification required for ACTIVE status
+- Regulatory reporting for SUSPENDED accounts
+- Audit trail for all status changes
+- Notification triggers on status change
+
+---
+
+## D. SERVICES
+
+### New APIs Implemented
+
+All APIs listed in API_DOCUMENTATION.txt including:
+- Product CRUD operations
+- Term Profile management
+- Rate Matrix management
+- Business Rule management
+- Role management
+- Relationship management
+- Transaction Type management
+- Balance Type management
+- Customer Communication management
+- Transaction-Balance Relationship management
+- Reporting APIs
+
+### Changes in Existing APIs
+N/A - This is a new module
+
+### Backward Compatibility
+N/A - New implementation
+
+### Events
+
+**Process Events:**
+- ProductCreated
+- ProductUpdated
+- ProductStatusChanged
+- RateMatrixUpdated
+- BusinessRuleAdded
+
+**Alert Events:**
+- ProductActivated
+- ProductSuspended
+- RateChangeNotification
+
+**Notice Events:**
+- ProductMaturityNotice
+- InterestCreditNotice
+
+### File Extracts Modified
+N/A - No file extract modifications in current implementation
+
+---
+
+## E. INTEGRATED SOLUTION OVERVIEW
+
+### System Components
+
+1. **Backend API (Spring Boot)**
+   - RESTful API services
+   - MySQL database
+   - JPA/Hibernate ORM
+   - Caffeine caching
+
+2. **Frontend (React)**
+   - Location: /frontend/btlab/
+   - Port: 3000
+   - Integration with backend APIs
+
+3. **Database (MySQL)**
+   - Database: btlab_testing
+   - Port: 3306
+   - Auto-create schema enabled
+
+### Integration Points
+
+**Internal Integrations:**
+- Product Module ↔ Account Module (Future)
+- Pricing Module ↔ Transaction Module (Future)
+- Communication Module ↔ Notification Service (Future)
+
+**External Integrations:**
+- Core Banking System (Future)
+- Payment Gateway (Future)
+- Regulatory Reporting (Future)
+
+---
+
+## F. NON-FUNCTIONAL REQUIREMENTS
+
+### Operations
+
+**Monitoring:**
+- Spring Boot Actuator enabled
+- Health check endpoint: /actuator/health
+- Metrics endpoint: /actuator/metrics
+- Application logs with SQL logging enabled
+
+**CI/CD:**
+- GitHub Actions CI pipeline
+- Status: ![CI](https://github.com/CashCached-BT-Lab/Team-4/actions/workflows/ci.yml/badge.svg)
+- Automated testing on push
+- Branch protection on main
+
+### Security
+
+**Current Implementation:**
+- CORS enabled for localhost:3000
+- No authentication (development mode)
+
+**Recommended for Production:**
+- JWT-based authentication
+- Role-based access control (RBAC)
+- API rate limiting
+- Input validation and sanitization
+- SQL injection prevention (JPA/Hibernate)
+
+### Multi-Tenancy Support
+- Currency-based multi-geography support
+- Extensible for tenant-based isolation
+
+### Data Encryption/Masking
+**Recommended:**
+- Encrypt sensitive data at rest
+- Mask PII in logs
+- TLS/SSL for data in transit
+- Database encryption
+
+### Performance Benchmarks
+
+**Caching:**
+- Caffeine cache enabled
+- Cache configuration in CacheConfig.java
+- TTL-based cache expiration
+
+**Database:**
+- Indexed columns: product_code, role_code, etc.
+- Connection pooling via HikariCP (Spring Boot default)
+
+**Target Metrics:**
+- API response time: < 200ms (read operations)
+- API response time: < 500ms (write operations)
+- Concurrent users: 1000+
+- Database connections: Pool size 10-20
+
+### Batch Scheduler
+**Future Implementation:**
+- Interest calculation batch job
+- Statement generation batch job
+- Dormancy check batch job
+- Regulatory reporting batch job
+
+---
+
+## G. ASSUMPTIONS
+
+1. **Database:**
+   - MySQL 8.0+ available
+   - Database auto-creation enabled
+   - Schema recreated on each restart (ddl-auto=create)
+
+2. **Authentication:**
+   - No authentication in development
+   - Hardcoded user "admin@example.com" for audit logs
+
+3. **Data Initialization:**
+   - Sample data loaded via DataInitializer
+   - Roles, relationships, and other master data pre-populated
+
+4. **Business Logic:**
+   - Business rules stored as JSON strings
+   - Rule validation handled by consuming applications
+   - Rate matrix allows overlapping date ranges
+
+5. **Audit:**
+   - Soft delete with audit logging
+   - All changes tracked with user and timestamp
+   - Audit log retention indefinite
+
+6. **Scalability:**
+   - Single database instance
+   - Vertical scaling assumed
+   - Horizontal scaling requires session management
+
+7. **Compliance:**
+   - KYC/AML checks handled by external systems
+   - Regulatory reporting not implemented
+   - Tax calculations not included
+
+---
+
+## H. APPENDIX
+
+### Glossary
+
+- **FD:** Fixed Deposit
+- **KYC:** Know Your Customer
+- **AML:** Anti-Money Laundering
+- **POA:** Power of Attorney
+- **CRUD:** Create, Read, Update, Delete
+- **JPA:** Java Persistence API
+- **ORM:** Object-Relational Mapping
+- **DTO:** Data Transfer Object
+- **API:** Application Programming Interface
+- **REST:** Representational State Transfer
+
+### References
+
+1. **GitHub Repository:** https://github.com/CashCached-BT-Lab/Team-4
+2. **ERD:** Available in README.md
+3. **Spring Boot Documentation:** https://spring.io/projects/spring-boot
+4. **MySQL Documentation:** https://dev.mysql.com/doc/
+
+### Technology Stack
+
+**Backend:**
+- Java 21
+- Spring Boot 3.5.5
+- Spring Data JPA
+- MySQL Connector
+- Caffeine Cache
+- Jackson (JSON processing)
+
+**Build Tool:**
+- Maven
+
+**Database:**
+- MySQL 8.0+
+
+**Frontend:**
+- React (in /frontend/btlab/)
+- Node.js/npm
+
+### Database Schema
+
+**Main Tables:**
+- product
+- product_term_profile
+- rate_matrix
+- business_rule
+- business_rule_type
+- role
+- relationship
+- transaction_type
+- balance_type
+- customer_communication
+- transaction_balance_relationship
+- product_audit_log
+
+### API Testing
+
+**Tools:**
+- Postman
+- cURL
+- Browser (for GET requests)
+
+**Base URL:** http://localhost:8080
+
+**Health Check:**
+```bash
+curl http://localhost:8080/actuator/health
+```
+
+### Deployment
+
+**Local Development:**
+1. Start MySQL server
+2. Configure application.properties
+3. Run: `mvn spring-boot:run`
+4. Access: http://localhost:8080
+
+**Production Deployment:**
+- Containerization (Docker) recommended
+- Environment-specific properties
+- External configuration management
+- Load balancer for high availability
+
+---
+
+## SUMMARY
+
+The Product & Pricing Module is a comprehensive banking product management system built with Spring Boot and MySQL. It provides complete CRUD operations for products, pricing (rate matrices), business rules, roles, relationships, transaction types, balance types, and customer communications.
+
+The system supports multi-currency operations (INR, JPY, KWD), flexible business rule configuration, customer type-based pricing (RETAIL/CORPORATE), and comprehensive audit logging. It includes reporting capabilities for product statistics and interest rate analysis.
+
+The architecture is designed for extensibility with clear separation of concerns, RESTful API design, and integration-ready structure for future enhancements including authentication, external system integrations, and advanced features like batch processing and regulatory compliance.
+

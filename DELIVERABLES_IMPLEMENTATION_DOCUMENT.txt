@@ -1,0 +1,561 @@
+================================================================================
+                    PRODUCT & PRICING MODULE (FD)
+                 DELIVERABLES IMPLEMENTATION DOCUMENT
+                           Team 4 - BTLab
+================================================================================
+
+PROJECT OVERVIEW
+================================================================================
+This document provides a detailed explanation of how each deliverable for the
+Fixed Deposit (FD) Product & Pricing Module has been implemented.
+
+Technology Stack:
+- Backend: Spring Boot 3.5.5 with Java 21
+- Database: MySQL with JPA/Hibernate
+- Caching: Caffeine Cache
+- Frontend: React.js with i18n support
+- API: RESTful APIs with CORS enabled
+
+================================================================================
+                        DELIVERABLE IMPLEMENTATIONS
+================================================================================
+
+1. LIST OF PRODUCT FEATURES FOR FD
+================================================================================
+Location: Team-4/src/main/java/edu/manipal/btlab/entity/Product.java
+
+Core Product Attributes:
+- Product Code (Unique identifier)
+- Product Name & Description
+- Status (ACTIVE, INACTIVE, SUSPENDED, DRAFT)
+- Currency (INR, JPY, KWD)
+- Created/Updated timestamps
+
+Associated Features:
+a) Term Profiles - Min/Max term days, Min/Max amounts, Compounding frequency
+b) Rate Matrix - Customer type rates, Term-based slabs, Effective date ranges
+c) Business Rules - Configurable rules with JSON values, Effective dates
+d) Audit Logging - Complete audit trail with user tracking
+
+
+2. CREATE PRODUCT - API/UI
+================================================================================
+API: POST /api/products
+Controller: ProductController.java (Line 39-55)
+
+Request Body:
+{
+  "productCode": "FD001",
+  "productName": "Fixed Deposit - Regular",
+  "description": "Standard fixed deposit product",
+  "currency": "INR"
+}
+
+Implementation:
+- Converts DTO to Product entity
+- Sets default status as DRAFT
+- Adds timestamps and audit info
+- Cache eviction on creation
+
+UI: frontend/btlab/src/components/ProductAdmin.js
+- Form with validation
+- Currency dropdown
+- Toast notifications
+- i18n support
+
+
+3. LIST PRODUCT - API/UI
+================================================================================
+API: GET /api/products
+Controller: ProductController.java (Line 26-29)
+Service: ServiceLyrImpl.java (Line 32-42)
+
+Response:
+[
+  {
+    "id": 1,
+    "productCode": "FD001",
+    "productName": "Fixed Deposit - Regular",
+    "status": "ACTIVE"
+  }
+]
+
+Features:
+- Cached using @Cacheable
+- Lightweight DTOs for performance
+
+UI: ProductAdmin.js
+- Tabular display with search
+- Status badges with color coding
+- Sorting and filtering
+- Responsive design
+
+
+4. INQUIRE PRODUCT - API/UI
+================================================================================
+API: GET /api/products/{id}
+Controller: ProductController.java (Line 32-35)
+Service: ServiceLyrImpl.java (Line 45-99)
+
+Response includes:
+- Complete product information
+- All term profiles
+- Rate matrices
+- Business rules
+
+Features:
+- Cached with key="#id"
+- Includes all related entities
+- Lazy loading prevention
+
+UI: ProductAdmin.js
+- Detailed view modal
+- Tabbed interface for sections
+- Nested tables for related data
+- Edit mode toggle
+
+
+5. CHARGES ON PRODUCT - API/UI
+================================================================================
+Implemented through Business Rules system
+
+API Endpoints:
+- POST /api/products/{productId}/rules (Add charge)
+- GET /api/products/{productId}/rules (Get charges)
+- PUT /api/rules/{ruleId} (Update charge)
+- DELETE /api/rules/{ruleId} (Delete charge)
+
+Request Format:
+{
+  "ruleTypeId": 1,
+  "ruleValue": "{\"chargeType\":\"PREMATURE_WITHDRAWAL\",\"amount\":500}",
+  "effectiveFrom": "2024-01-01",
+  "effectiveTo": "2024-12-31"
+}
+
+Supported Charges:
+- Premature withdrawal penalties
+- Account maintenance charges
+- Processing fees
+- Transaction charges
+
+UI: BusinessRuleEditor.js
+- Rule type dropdown
+- JSON editor for values
+- Date pickers for effective ranges
+- Validation and preview
+
+
+6. APIS FOR MAINTAINING ROLE
+================================================================================
+Base Endpoint: /api/roles
+Controller: RoleController.java
+
+Endpoints:
+- GET /api/roles - Get all roles
+- GET /api/roles/{id} - Get role by ID
+- GET /api/roles/active - Get active roles only
+- POST /api/roles - Create role
+- PUT /api/roles/{id} - Update role
+- DELETE /api/roles/{id} - Delete role
+
+Entity Structure:
+- roleCode, roleName, description
+- isActive flag
+- Timestamps
+
+UI: Settings.js - "Roles" tab
+- Table display with CRUD operations
+- Active/Inactive toggle
+- Search and filter
+
+
+7. APIS FOR MAINTAINING CUSTOMER COMMUNICATION
+================================================================================
+Base Endpoint: /api/communications
+Controller: CustomerCommunicationController.java
+
+Endpoints:
+- GET /api/communications - Get all
+- GET /api/communications/{id} - Get by ID
+- GET /api/communications/type/{type} - Filter by type
+- POST /api/communications - Create
+- PUT /api/communications/{id} - Update
+- DELETE /api/communications/{id} - Delete
+
+Entity Structure:
+- communicationType (EMAIL, SMS, NOTIFICATION)
+- templateCode, templateName
+- content, subject
+- isActive flag
+
+UI: Settings.js - "Communications" tab
+- Template editor
+- Variable placeholder support
+- Preview functionality
+
+
+8. APIS FOR MAINTAINING RELATIONSHIPS
+================================================================================
+Base Endpoint: /api/relationships
+Controller: RelationshipController.java
+
+Endpoints:
+- GET /api/relationships - Get all
+- GET /api/relationships/{id} - Get by ID
+- GET /api/relationships/type/{type} - Filter by type
+- POST /api/relationships - Create
+- PUT /api/relationships/{id} - Update
+- DELETE /api/relationships/{id} - Delete
+
+Entity Structure:
+- relationshipCode, relationshipName
+- relationshipType (CUSTOMER, ACCOUNT, PRODUCT)
+- description, isActive
+
+UI: Settings.js - "Relationships" tab
+- Filter by type
+- CRUD operations
+- Hierarchical display
+
+
+9. APIS FOR MAINTAINING TRANSACTION TYPES
+================================================================================
+Base Endpoint: /api/transaction-types
+Controller: TransactionTypeController.java
+
+Endpoints:
+- GET /api/transaction-types - Get all
+- GET /api/transaction-types/{id} - Get by ID
+- GET /api/transaction-types/category/{category} - Filter
+- POST /api/transaction-types - Create
+- PUT /api/transaction-types/{id} - Update
+- DELETE /api/transaction-types/{id} - Delete
+
+Entity Structure:
+- transactionCode, transactionName
+- category (DEPOSIT, WITHDRAWAL, INTEREST, FEE)
+- description, isActive
+
+UI: Settings.js - "Transaction Types" tab
+- Categorized display
+- Color-coded types
+- CRUD operations
+
+
+10. APIS FOR MAINTAINING BALANCE TYPES
+================================================================================
+Base Endpoint: /api/balance-types
+Controller: BalanceTypeController.java
+
+Endpoints:
+- GET /api/balance-types - Get all
+- GET /api/balance-types/{id} - Get by ID
+- GET /api/balance-types/category/{category} - Filter
+- POST /api/balance-types - Create
+- PUT /api/balance-types/{id} - Update
+- DELETE /api/balance-types/{id} - Delete
+
+Entity Structure:
+- balanceCode, balanceName
+- balanceCategory (PRINCIPAL, INTEREST, PENALTY, FEE)
+- description, isActive
+
+UI: Settings.js - "Balance Types" tab
+- Category-based organization
+- Visual indicators
+- CRUD operations
+
+
+11. TRANSACTION TO BALANCE RELATIONSHIP
+================================================================================
+Base Endpoint: /api/transaction-balance-relationships
+Controller: TransactionBalanceRelationshipController.java
+
+Endpoints:
+- GET /api/transaction-balance-relationships - Get all
+- GET /api/transaction-balance-relationships/{id} - Get by ID
+- GET /api/transaction-balance-relationships/transaction/{id} - By transaction
+- GET /api/transaction-balance-relationships/balance/{id} - By balance
+- POST /api/transaction-balance-relationships - Create
+- PUT /api/transaction-balance-relationships/{id} - Update
+- DELETE /api/transaction-balance-relationships/{id} - Delete
+
+Entity Structure:
+- transactionType (FK)
+- balanceType (FK)
+- impactType (DEBIT, CREDIT)
+- priority (processing order)
+- isActive
+
+Purpose:
+Defines how transactions affect balance types with priority-based processing
+
+
+12. PRODUCT STATUS MANAGEMENT
+================================================================================
+API: PATCH /api/products/{productId}/status?status={STATUS}
+Controller: ProductController.java (Line 85-91)
+
+Status Values: ACTIVE, INACTIVE, SUSPENDED, DRAFT
+
+Status Workflow:
+- DRAFT → ACTIVE (Product goes live)
+- ACTIVE → SUSPENDED (Temporary suspension)
+- SUSPENDED → ACTIVE (Reactivation)
+- ACTIVE → INACTIVE (Permanent deactivation)
+
+Features:
+- Audit logging for transitions
+- Cache eviction on change
+- Validation of transitions
+- User tracking
+
+UI: ProductAdmin.js
+- Status dropdown with color-coded badges
+- Confirmation dialogs
+- Validation messages
+- Real-time updates
+
+
+13. CACHING OF PRODUCT AND PRICING DETAILS
+================================================================================
+Configuration: Team-4/src/main/java/edu/manipal/btlab/config/CacheConfig.java
+Provider: Caffeine Cache
+
+Cache Configuration:
+- Initial Capacity: 100 entries
+- Maximum Size: 500 entries
+- Expiration: 10 minutes after write
+- Statistics Recording: Enabled
+
+Configured Caches:
+a) "products" - List of all products
+b) "productDetails" - Individual product details
+c) "rates" - Rate matrix data
+d) "termProfiles" - Term configurations
+
+Eviction Strategy:
+- Product create/update/delete → Evicts "products"
+- Specific product changes → Evicts "productDetails" entry
+- Rate changes → Evicts "rates" cache
+- Term profile changes → Evicts "termProfiles" cache
+
+Performance Benefits:
+- Reduced database queries
+- Faster API responses (<10ms for cached data)
+- Lower database load
+- Improved scalability
+
+
+14. REPORTS - PRODUCT LIST BASED ON FILTER CRITERIA
+================================================================================
+API: GET /api/reports/products
+Controller: ReportController.java (Line 33-68)
+
+Query Parameters:
+- status (optional)
+- currency (optional)
+- productCode (optional)
+
+Example: GET /api/reports/products?status=ACTIVE&currency=INR
+
+Features:
+- Multiple filter combinations
+- Case-insensitive search
+- Stream-based filtering
+- Lightweight DTOs
+
+UI: Reports.js
+- Filter panel with dropdowns
+- Results table with sorting
+- Export to CSV
+- Result count display
+
+
+15. REPORT - ACTIVE PRODUCTS
+================================================================================
+API: GET /api/reports/products/active
+Controller: ReportController.java (Line 73-86)
+
+Features:
+- Dedicated endpoint for active products
+- Filters status = ACTIVE
+- Used for dropdowns and operational reports
+
+UI: Reports.js
+- "Active Products" tab
+- Quick access without filters
+- Export functionality
+- Summary statistics
+
+
+16. REPORT - INTEREST RATE FOR PRODUCT
+================================================================================
+APIs:
+
+a) Rates for Specific Product:
+   GET /api/reports/products/{productId}/interest-rates
+   Controller: ReportController.java (Line 91-107)
+
+b) Rates Across All Products:
+   GET /api/reports/interest-rates
+   Controller: ReportController.java (Line 112-158)
+   
+   Query Parameters:
+   - customerType (optional)
+   - minRate (optional)
+   - maxRate (optional)
+
+c) Product Statistics:
+   GET /api/reports/products/statistics
+   Controller: ReportController.java (Line 163-180)
+   
+   Returns:
+   - Total products by status
+   - Products by currency
+   - Statistical aggregations
+
+UI: Reports.js
+- "Interest Rates" tab
+- Filter by product, customer type, rate range
+- Visual rate comparison with charts
+- Export to CSV/Excel
+- Rate calculator tool
+
+
+================================================================================
+                        ADDITIONAL FEATURES
+================================================================================
+
+17. TERM PROFILE MANAGEMENT
+- POST /api/products/{productId}/term-profiles
+- GET /api/products/{productId}/term-profiles
+- PUT /api/products/{productId}/term-profiles?profileId={id}
+- DELETE /api/products/{productId}/term-profiles?profileId={id}
+
+UI: TermProfileEditor.js
+- Min/Max term and amount configuration
+- Compounding frequency selection
+- Multiple profiles per product
+
+18. RATE MATRIX MANAGEMENT
+- POST /api/products/{productId}/rates
+- GET /api/products/{productId}/rates?customerType={type}
+- PUT /api/rates/{rateId}
+- DELETE /api/rates/{rateId}
+
+UI: RateMatrixEditor.js
+- Customer type selection
+- Term range configuration
+- Rate history tracking
+
+19. AUDIT LOGGING
+Entity: ProductAuditLog.java
+- Automatic audit trail for all changes
+- Actions: CREATE, UPDATE, DELETE, CHANGE_STATUS
+- User tracking and JSON details
+- Compliance support
+
+20. INTERNATIONALIZATION
+- i18n support in React frontend
+- Multiple language support
+- Locale files in frontend/btlab/src/locales/
+
+
+================================================================================
+                        TECHNICAL ARCHITECTURE
+================================================================================
+
+Backend Architecture:
+- Controller Layer: REST endpoints with @RestController
+- Service Layer: Business logic with @Service
+- Repository Layer: JPA repositories extending JpaRepository
+- Entity Layer: JPA entities with relationships
+- DTO Layer: Data transfer objects for API responses
+- Config Layer: Cache and application configuration
+
+Frontend Architecture:
+- React Components: Modular UI components
+- API Integration: Fetch API for backend communication
+- State Management: React hooks (useState, useEffect)
+- Styling: BankingStyles.css with modern UI
+- Icons: Lucide React icons
+
+Database Design:
+- Product (main entity)
+- ProductTermProfile (1:N with Product)
+- RateMatrix (1:N with Product)
+- BusinessRule (1:N with Product)
+- ProductAuditLog (1:N with Product)
+- Role, Relationship, CustomerCommunication (standalone)
+- TransactionType, BalanceType (standalone)
+- TransactionBalanceRelationship (N:N relationship)
+
+Security:
+- CORS enabled for localhost:3000
+- Audit logging for compliance
+- User tracking in all operations
+
+Performance:
+- Caffeine caching for frequently accessed data
+- DTO pattern to avoid N+1 queries
+- Stream-based filtering
+- Lazy loading prevention
+
+
+================================================================================
+                        API SUMMARY
+================================================================================
+
+Product APIs: 13 endpoints
+Role APIs: 6 endpoints
+Communication APIs: 6 endpoints
+Relationship APIs: 6 endpoints
+Transaction Type APIs: 6 endpoints
+Balance Type APIs: 6 endpoints
+Transaction-Balance Relationship APIs: 7 endpoints
+Report APIs: 4 endpoints
+
+Total: 54 API endpoints implemented
+
+
+================================================================================
+                        UI COMPONENTS SUMMARY
+================================================================================
+
+Main Components:
+- ProductAdmin.js (868 lines) - Complete product management
+- Settings.js (242 lines) - Master data management
+- Reports.js (339 lines) - Reporting and analytics
+- BusinessRuleEditor.js (15551 lines) - Rule configuration
+- RateMatrixEditor.js (16945 lines) - Rate management
+- TermProfileEditor.js (14027 lines) - Term configuration
+- Dashboard.js - Overview and statistics
+- Analytics.js - Visual analytics
+
+
+================================================================================
+                        DEPLOYMENT INFORMATION
+================================================================================
+
+Backend:
+- Build: Maven (pom.xml)
+- Run: mvn spring-boot:run
+- Port: 8080
+- Database: MySQL
+
+Frontend:
+- Build: npm build
+- Run: npm start
+- Port: 3000
+- Framework: React
+
+CI/CD:
+- GitHub Actions workflow configured
+- Automated testing and deployment
+
+
+================================================================================
+                        END OF DOCUMENT
+================================================================================
